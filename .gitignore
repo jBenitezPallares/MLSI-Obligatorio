@@ -1,0 +1,8 @@
+.venv/
+data/
+*.zip
+*.rar
+.kaggle/
+kaggle.json
+__pycache__/
+.ipynb_checkpoints/
