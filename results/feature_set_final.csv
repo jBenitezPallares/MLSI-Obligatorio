@@ -1,0 +1,5 @@
+modelo,conjunto,auc_cv,std
+LightGBM,todos los grupos,0.8427,0.0177
+LightGBM,final (sin text_stats),0.8442,0.0167
+Reg. Logística,todos los grupos,0.8202,0.015
+Reg. Logística,final (sin text_stats),0.8211,0.0154
