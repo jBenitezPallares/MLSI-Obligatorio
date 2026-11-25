@@ -64,3 +64,13 @@ def dummy_baseline():
 
 def build_pipeline(kind, estimator):
     return Pipeline([("pre", make_preprocessor(kind, FINAL_GROUPS)), ("model", estimator)])
+
+
+def tuned_pipeline(name, params_path="../results/best_params_binary.json"):
+    """Reconstruye el pipeline de `name` con los mejores hiperparámetros guardados por 03_modelos_binarios."""
+    import json
+    kind, est, _, _ = model_zoo()[name]
+    params = json.load(open(params_path))[name]
+    if "hidden_layer_sizes" in params:  # JSON guarda tuplas como listas
+        params["hidden_layer_sizes"] = tuple(params["hidden_layer_sizes"])
+    return build_pipeline(kind, est.set_params(**params))
