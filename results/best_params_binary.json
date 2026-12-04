@@ -1,0 +1,60 @@
+{
+  "Logistic Regression": {
+    "C": 0.9846738873614566
+  },
+  "KNN": {
+    "n_neighbors": 66,
+    "p": 1,
+    "weights": "distance"
+  },
+  "Naive Bayes": {
+    "var_smoothing": 0.05744851636320414
+  },
+  "Decision Tree": {
+    "criterion": "gini",
+    "max_depth": 7,
+    "min_samples_leaf": 57
+  },
+  "Random Forest": {
+    "max_depth": 15,
+    "max_features": 0.3,
+    "min_samples_leaf": 6,
+    "n_estimators": 391
+  },
+  "Extra Trees": {
+    "max_depth": null,
+    "max_features": 0.5,
+    "min_samples_leaf": 6,
+    "n_estimators": 457
+  },
+  "SVM (RBF)": {
+    "C": 6.358358856676251,
+    "gamma": 0.013311216080736894
+  },
+  "MLP": {
+    "alpha": 1.536960311060883e-05,
+    "hidden_layer_sizes": [
+      64,
+      32
+    ],
+    "learning_rate_init": 0.000816845589476017
+  },
+  "LightGBM": {
+    "colsample_bytree": 0.8636359979282104,
+    "learning_rate": 0.02121000489791105,
+    "min_child_samples": 18,
+    "n_estimators": 314,
+    "num_leaves": 24,
+    "reg_lambda": 0.03586816498627549,
+    "subsample": 0.7085396127095583
+  },
+  "XGBoost": {
+    "colsample_bytree": 0.5610191174223894,
+    "learning_rate": 0.03127353036780371,
+    "max_depth": 4,
+    "min_child_weight": 1,
+    "n_estimators": 519,
+    "reg_lambda": 0.005357280069601832,
+    "subsample": 0.902144564127061
+  }
+}
