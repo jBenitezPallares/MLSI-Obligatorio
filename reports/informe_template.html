@@ -150,9 +150,9 @@
 <thead><tr><th>Envío</th><th>Modelo</th><th>AUC en CV / hold-out (local)</th><th>Score público Kaggle (AUC)</th></tr></thead>
 <tbody>
 <tr><td>1</td><td>SVM (RBF), reentrenado con todo el train</td><td>0,840 / 0,847</td><td><b>0,82064</b></td></tr>
-<tr><td>2</td><td>Stacking x3 (sección 5)</td><td>0,848 / 0,853</td><td><span class="todo">[COMPLETAR tras subir results/submission_binary_stacking_x3.csv]</span></td></tr>
+<tr><td>2</td><td>Stacking x3 (sección 5)</td><td>0,848 / 0,853</td><td><b>0,82924</b></td></tr>
 </tbody></table>
-<p>El score público del primer envío (0,821) es unos 0,02 menor que la estimación local, pero queda dentro del intervalo calculado para el hold-out: el score público usa solo una parte del conjunto de test y es ruidoso. No se observan señales de fuga de datos en la validación.</p>
+<p>El score público del primer envío (0,821) es unos 0,02 menor que la estimación local, pero queda dentro del intervalo calculado para el hold-out: el score público usa solo una parte del conjunto de test y es ruidoso. No se observan señales de fuga de datos en la validación. El Stacking obtuvo <b>0,829</b>, es decir +0,0086 sobre el SVM, en el mismo sentido que la mejora observada en validación (+0,0075 en CV y +0,0055 en hold-out). Como el score público usa solo una parte del test y es ruidoso, esa diferencia por sí sola no es concluyente, pero las tres mediciones coinciden en la dirección.</p>
 
 <!-- ============ 5. STACKING ============ -->
 <h1>5. Componente de investigación: Stacking Classifier</h1>
@@ -186,9 +186,9 @@
 <!-- ============ 6. MODELO FINAL ============ -->
 <h1>6. Modelo final</h1>
 <div class="box">
-<p><b>Modelo elegido: Stacking x3</b> (regresión logística + SVM RBF + LightGBM, meta-modelo logístico) <span class="todo">[CONFIRMAR con el score de Kaggle del envío 2; si no mejora al envío 1, considerar SVM RBF como modelo final por simplicidad]</span>.</p>
+<p><b>Modelo elegido: Stacking x3</b> (regresión logística + SVM RBF + LightGBM, meta-modelo logístico), con score público de Kaggle 0,82924.</p>
 </div>
-<p><b>Por qué.</b> Es el de mayor AUC tanto en CV (0,848) como en hold-out (0,853), con mejora consistente fold por fold sobre el mejor modelo individual (SVM). Frente al SVM, que es la alternativa más simple, el stacking cuesta más pero su ventaja es sistemática; sin embargo, el hold-out por sí solo no permite afirmar que sea mejor (IC95% de la diferencia incluye al cero), por lo que la elección se apoya en la CV y debe confirmarse en Kaggle. En principio también es menos dependiente de los hiperparámetros de un solo modelo, ya que combina familias distintas, aunque esto no se midió de forma específica.</p>
+<p><b>Por qué.</b> Es el de mayor AUC tanto en CV (0,848) como en hold-out (0,853), con mejora consistente fold por fold sobre el mejor modelo individual (SVM). Frente al SVM, que es la alternativa más simple, el stacking cuesta más pero su ventaja es sistemática; sin embargo, el hold-out por sí solo no permite afirmar que sea mejor (IC95% de la diferencia incluye al cero), por lo que la elección se apoya en la CV, y se confirmó en Kaggle (0,829 contra 0,821 del SVM), aunque con la salvedad del ruido del score público. En principio también es menos dependiente de los hiperparámetros de un solo modelo, ya que combina familias distintas, aunque esto no se midió de forma específica.</p>
 <p><b>Hiperparámetros seleccionados y su impacto.</b></p>
 <ul>
   <li><b>SVM RBF:</b> C ≈ 6,4 y γ ≈ 0,013. C controla la penalización de errores (valores altos → frontera más ajustada, más riesgo de sobreajuste) y γ el alcance del kernel (valores altos → frontera más local). Fue el hiperparámetro más influyente: entre 12 configuraciones, el AUC de CV varió de 0,732 a 0,840; las combinaciones con C y γ simultáneamente pequeños subajustan (AUC ≈0,73).</li>
@@ -228,7 +228,7 @@
 <!-- ============ 8. CONCLUSIONES ============ -->
 <h1>8. Conclusiones y limitaciones</h1>
 <ul>
-  <li><b>Tarea binaria:</b> el AUC pasa de ≈0,73–0,80 (modelos con las variables originales) a ≈0,84–0,85 gracias al feature engineering (especialmente género/idioma, fecha y el tratamiento de ceros) y a modelos no lineales; el stacking aporta ≈+0,006–0,008 más. El score público de Kaggle del SVM es 0,821.</li>
+  <li><b>Tarea binaria:</b> el AUC pasa de ≈0,73–0,80 (modelos con las variables originales) a ≈0,84–0,85 gracias al feature engineering (especialmente género/idioma, fecha y el tratamiento de ceros) y a modelos no lineales; el stacking aporta ≈+0,006–0,008 más. Los scores públicos de Kaggle son 0,821 (SVM) y 0,829 (Stacking).</li>
   <li><b>Honestidad estadística:</b> las diferencias entre los mejores modelos son menores que la variabilidad entre folds y el intervalo del hold-out; la elección del modelo final entre SVM, boosting y stacking descansa en diferencias pequeñas.</li>
   <li><b>Género:</b> es una tarea considerablemente más difícil (macro-F1 ≈0,32 con 11 clases); el texto solo aporta señal limitada, y los metadatos y el balanceo de clases son los que más ayudan.</li>
   <li><b>Limitaciones:</b> espacio de búsqueda de hiperparámetros reducido (12–30 configuraciones por modelo); hiperparámetros tuneados sobre el mismo 80% usado para comparar (optimismo leve común a todos los modelos); la selección de grupos de features usó todo el train, incluidas las filas del hold-out posterior (efecto esperado pequeño: se evaluaron 7 grupos y solo se descartó uno, con una diferencia de ≈0,001 de AUC); importancia por permutación basada en un único hold-out; el género se predice solo con TF-IDF (no con <i>embeddings</i> preentrenados, que probablemente capturarían mejor la semántica); no se incorporó <code>director</code> en la tarea de género.</li>
