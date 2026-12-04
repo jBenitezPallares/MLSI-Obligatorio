@@ -7,9 +7,11 @@ Clasificación de películas: `opinion` (binaria, competencia Kaggle) y `main_ge
 - `notebooks/` — código con las celdas ya ejecutadas, en orden:
   1. `01_eda.ipynb` — análisis exploratorio y calidad de datos
   2. `02_preprocesamiento_features.ipynb` — preprocesamiento, feature engineering y ablaciones
-  3. `03_modelos_binarios.ipynb` — 10 modelos, búsqueda de hiperparámetros, evaluación y envío a Kaggle
-  4. `04_stacking.ipynb` — componente de investigación (Stacking Classifier)
-  5. `05_nlp_genero.ipynb` — clasificación multiclase del género
+  3. `02b_transformaciones_atipicos.ipynb` — efecto medido de `log1p` y del recorte de atípicos
+  4. `03_modelos_binarios.ipynb` — 10 modelos, búsqueda de hiperparámetros, evaluación y envío a Kaggle
+  5. `03b_modelos_adicionales.ipynb` — 5 algoritmos más (AdaBoost, Gradient Boosting, Histogram Gradient Boosting, LDA, Bagging)
+  6. `04_stacking.ipynb` — componente de investigación (Stacking Classifier)
+  7. `05_nlp_genero.ipynb` — clasificación multiclase del género
 - `src/` — código reutilizable (`features.py`, `modeling.py`, `nlp.py`).
 - `results/` — tablas de resultados y archivos de envío a Kaggle (`submission_binary_SVM_(RBF).csv`, `submission_binary_stacking_x3.csv`).
 - `reports/` — plantilla del informe y script que lo genera (`build_report.py`).
