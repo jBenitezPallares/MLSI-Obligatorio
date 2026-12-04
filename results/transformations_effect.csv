@@ -1,0 +1,23 @@
+modelo,configuración,descripción,auc_cv,std,dif_vs_A,folds_mejor_que_A (de 10),p_wilcoxon
+Logistic Regression,A.,por defecto (log1p solo en modelos lineales/SVM/KNN/MLP; sin recorte),0.8248554201421208,0.01567863455888814,0.0,0,
+Logistic Regression,B.,log1p invertido (lineales: sin log1p; árboles: con log1p),0.827887678745926,0.009392253719234548,0.0030322586038050827,6,0.625
+Logistic Regression,C.,por defecto + recorte de atípicos p1-p99,0.8301361483532806,0.014965442368269093,0.005280728211159891,10,0.001953125
+Logistic Regression,D.,sin log1p + recorte p1-p99 (solo lineales),0.8330023589014413,0.008029965081589298,0.008146938759320465,8,0.10546875
+SVM (RBF),A.,por defecto (log1p solo en modelos lineales/SVM/KNN/MLP; sin recorte),0.840285398451172,0.011047734354425047,0.0,0,
+SVM (RBF),B.,log1p invertido (lineales: sin log1p; árboles: con log1p),0.8388786431847297,0.011267714978563666,-0.0014067552664421723,2,0.322265625
+SVM (RBF),C.,por defecto + recorte de atípicos p1-p99,0.8435001133413083,0.010929160081663983,0.0032147148901364277,10,0.001953125
+SVM (RBF),D.,sin log1p + recorte p1-p99 (solo lineales),0.8402922739409406,0.010499525124750829,6.875489768765064e-06,6,0.921875
+MLP,A.,por defecto (log1p solo en modelos lineales/SVM/KNN/MLP; sin recorte),0.8322735536999406,0.01203285170936561,0.0,0,
+MLP,B.,log1p invertido (lineales: sin log1p; árboles: con log1p),0.8230373040891589,0.013501622668566176,-0.009236249610781821,2,0.048828125
+MLP,C.,por defecto + recorte de atípicos p1-p99,0.8345468950594066,0.012135498418383309,0.0022733413594659413,7,0.431640625
+MLP,D.,sin log1p + recorte p1-p99 (solo lineales),0.8295144925630875,0.01985749729413222,-0.0027590611368530915,5,0.921875
+KNN,A.,por defecto (log1p solo en modelos lineales/SVM/KNN/MLP; sin recorte),0.801971443119954,0.015771310827274756,0.0,0,
+KNN,B.,log1p invertido (lineales: sin log1p; árboles: con log1p),0.8033460754629781,0.010902424200351594,0.0013746323430241514,7,0.625
+KNN,C.,por defecto + recorte de atípicos p1-p99,0.8033219866545729,0.0154936339472583,0.0013505435346187645,8,0.01953125
+KNN,D.,sin log1p + recorte p1-p99 (solo lineales),0.8074734995772557,0.013613151686706019,0.005502056457301774,9,0.01953125
+LightGBM,A.,por defecto (log1p solo en modelos lineales/SVM/KNN/MLP; sin recorte),0.8389041824920224,0.011818804231058924,0.0,0,
+LightGBM,B.,log1p invertido (lineales: sin log1p; árboles: con log1p),0.8389318667230908,0.011795046943080527,2.7684231068270117e-05,5,0.4609375
+LightGBM,C.,por defecto + recorte de atípicos p1-p99,0.8392795618332496,0.011923541029241223,0.00037537934122713337,7,0.625
+XGBoost,A.,por defecto (log1p solo en modelos lineales/SVM/KNN/MLP; sin recorte),0.8382891510005518,0.014147451921444442,0.0,0,
+XGBoost,B.,log1p invertido (lineales: sin log1p; árboles: con log1p),0.8382891510005518,0.014147451921444442,0.0,0,
+XGBoost,C.,por defecto + recorte de atípicos p1-p99,0.8382502361626216,0.013567211250492145,-3.891483793013739e-05,4,0.921875
