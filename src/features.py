@@ -84,11 +84,33 @@ def _log1p(x):
     return np.log1p(np.clip(x, 0, None))
 
 
-def make_preprocessor(model_type="tree", groups=()):
+class Winsorizer(BaseEstimator, TransformerMixin):
+    """Recorta cada columna a los cuantiles [lower, upper] aprendidos en el conjunto de entrenamiento (los NaN se conservan)."""
+
+    def __init__(self, lower=0.01, upper=0.99):
+        self.lower = lower
+        self.upper = upper
+
+    def fit(self, X, y=None):
+        X = np.asarray(X, dtype=float)
+        self.lo_ = np.nanquantile(X, self.lower, axis=0)
+        self.hi_ = np.nanquantile(X, self.upper, axis=0)
+        return self
+
+    def transform(self, X):
+        return np.clip(np.asarray(X, dtype=float), self.lo_, self.hi_)
+
+    def get_feature_names_out(self, input_features=None):
+        return np.asarray(input_features, dtype=object)
+
+
+def make_preprocessor(model_type="tree", groups=(), log_transform=None, winsor=None):
     """ColumnTransformer según el tipo de modelo.
 
     model_type: 'tree' (deja NaN, sin escalar; para LightGBM/XGBoost) o 'linear' (imputa, log1p y estandariza).
     groups: subconjunto de GROUPS a incluir sobre la base (popularity y vote_count + budget/revenue/runtime).
+    log_transform: None (por defecto: log1p solo en 'linear'), True o False para forzarlo (se usa en 02b para medir su efecto).
+    winsor: None (sin recorte) o (lower, upper) con los cuantiles a los que se recortan las numéricas (se usa en 02b).
     """
     groups = set(groups)
     linear = model_type == "linear"
@@ -109,13 +131,17 @@ def make_preprocessor(model_type="tree", groups=()):
         skewed += ["roi", "votes_per_year", "popularity_per_vote"]
 
     def num_pipe(skew):
-        if not linear:
-            return "passthrough"
-        steps = [("imp", SimpleImputer(strategy="median"))]
-        if skew:
+        use_log = skew and (linear if log_transform is None else log_transform)
+        steps = []
+        if linear:
+            steps.append(("imp", SimpleImputer(strategy="median")))
+        if winsor:
+            steps.append(("win", Winsorizer(*winsor)))
+        if use_log:
             steps.append(("log", FunctionTransformer(_log1p, feature_names_out="one-to-one")))
-        steps.append(("sc", StandardScaler()))
-        return Pipeline(steps)
+        if linear:
+            steps.append(("sc", StandardScaler()))
+        return Pipeline(steps) if steps else "passthrough"
 
     transformers = [("skew", num_pipe(True), skewed), ("num", num_pipe(False), other_num)]
 

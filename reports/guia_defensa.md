@@ -23,7 +23,11 @@
 - **Ablación**: se agrega (o quita) un grupo de features a la vez y se mira el AUC en CV. Lo que más ayudó: género + idioma (+0,025), fecha, y tratar los ceros como faltantes (en la logística).
 - `text_stats` no ayudó y se descartó.
 
-### Modelos (`03_...`)
+### Transformaciones y atípicos (`02b_...`)
+- Se midió el efecto de `log1p` y del recorte p1–p99 (CV 5×2, mismos folds, Wilcoxon pareado). Conclusión honesta: `log1p` solo ayuda claramente al MLP; neutra en logística/SVM/KNN y nula en árboles. El recorte de atípicos mejora un poco logística y SVM (+0,005 y +0,003), pero son ganancias menores que el desvío entre folds, por eso no se rehízo el pipeline. Limitación: los hiperparámetros se tunearon con la configuración original.
+
+### Modelos (`03_...` y `03b_...`)
+- 10 algoritmos en el 03 y 5 más en el 03b (AdaBoost, GB, HistGB, LDA, Bagging) con el mismo protocolo; ninguno supera al top 3, así que los modelos base del stacking no cambian.
 - 10 algoritmos, `RandomizedSearchCV` de 5 folds con AUC, 12–30 configuraciones cada uno.
 - Hold-out del 20% que se usa **una sola vez** por modelo.
 - SVM, XGBoost y LightGBM empatan (≈0,84). Se eligió por la regla "mejor AUC de CV", no por el hold-out.
@@ -105,6 +109,6 @@ C: cuánto se penalizan los errores (alto → frontera más ajustada, más sobre
 - [ ] Subir el CSV del stacking a Kaggle y poner el score en el informe (sección 4.3 y 6).
 - [ ] Completar la verificación y la revisión de referencias en el Anexo B.
 - [ ] Regenerar el PDF: `python reports/build_report.py`.
-- [ ] Los 5 notebooks, ejecutados y sin errores.
+- [ ] Los 7 notebooks (01, 02, 02b, 03, 03b, 04, 05), ejecutados y sin errores.
 - [ ] Zip < 40 MB con: `informe.pdf`, `notebooks/`, `src/`, `results/`, `requirements.txt`. **No** incluir `.venv/`. Los datos (`data/`) son opcionales: pesan poco, pero conviene revisar si las reglas de la competencia permiten redistribuirlos.
 - [ ] Un solo archivo por grupo, subido a Gestión antes de las 21:00 (se recomienda hacerlo con margen).

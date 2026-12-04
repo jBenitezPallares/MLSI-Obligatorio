@@ -28,9 +28,13 @@ FIGURES = [
     ("02_preprocesamiento_features", 5, "fig3_ablacion.png"),
     ("02_preprocesamiento_features", 9, "fig4_permutacion.png"),
     ("03_modelos_binarios", 12, "fig5_roc.png"),
-    ("04_stacking", 8, "fig6_stacking_folds.png"),
-    ("05_nlp_genero", 17, "fig7_confusion_genero.png"),
-    ("05_nlp_genero", 22, "fig8_recall_desbalance.png"),
+    ("03_modelos_binarios", 13, "fig6_confusion_10modelos.png"),
+    ("04_stacking", 8, "fig7_stacking_folds.png"),
+    ("04_stacking", 12, "fig8_confusion_stacking.png"),
+    ("05_nlp_genero", 17, "fig9_confusion_genero.png"),
+    ("05_nlp_genero", 22, "fig10_recall_desbalance.png"),
+    ("02b_transformaciones_atipicos", 8, "fig11_transformaciones.png"),
+    ("03b_modelos_adicionales", 6, "fig12_confusion_extra.png"),
 ]
 BROWSERS = [r"C:\Program Files\Google\Chrome\Application\chrome.exe",
             r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe"]
@@ -61,8 +65,9 @@ def table(df, fmt=None, cls=""):
     return f'<table class="{cls}"><thead><tr>{head}</tr></thead><tbody>{"".join(rows)}</tbody></table>'
 
 
-f4 = lambda v: f"{v:.4f}"
-f3 = lambda v: f"{v:.3f}"
+dc = lambda s: str(s).replace(".", ",")  # coma decimal (convención del informe)
+f4 = lambda v: dc(f"{v:.4f}")
+f3 = lambda v: dc(f"{v:.3f}")
 
 
 def t_ablation():
@@ -78,12 +83,36 @@ def t_ablation():
                         "Δ LightGBM": p["LightGBM"].diff().values,
                         "AUC Reg. Log.": p[[c for c in p.columns if "Log" in c][0]].values,
                         "Δ Reg. Log.": p[[c for c in p.columns if "Log" in c][0]].diff().values})
-    sgn = lambda v: "" if pd.isna(v) else f"{v:+.4f}"
+    sgn = lambda v: "" if pd.isna(v) else dc(f"{v:+.4f}").replace("-", "−")
     return table(out, {"AUC LightGBM": f4, "AUC Reg. Log.": f4, "Δ LightGBM": sgn, "Δ Reg. Log.": sgn})
 
 
+def t_transf():
+    r = pd.read_csv(RES / "transformations_effect.csv")
+    rows = []
+    for m in r["modelo"].unique():
+        g = r[r["modelo"] == m].set_index("configuración")
+        row = {"Modelo": m, "A: AUC": f4(g.loc["A.", "auc_cv"])}
+        for k in "BCD":
+            key = f"{k}."
+            if key not in g.index:
+                row[k] = "—"
+                continue
+            x = g.loc[key]
+            star = "*" if pd.notna(x["p_wilcoxon"]) and x["p_wilcoxon"] < 0.05 else ""
+            row[f"{k}: Δ AUC"] = dc(f"{x['dif_vs_A']:+.4f}").replace("-", "−") + f" ({int(x['folds_mejor_que_A (de 10)'])}){star}"
+        rows.append(row)
+    out = pd.DataFrame(rows).fillna("—")
+    out = out[["Modelo", "A: AUC", "B: Δ AUC", "C: Δ AUC", "D: Δ AUC"]]
+    return table(out)
+
+
 def t_models():
-    h = pd.read_csv(RES / "binary_models_holdout.csv")
+    h = pd.concat([pd.read_csv(RES / "binary_models_holdout.csv"),
+                   pd.read_csv(RES / "binary_models_extra_holdout.csv").assign(extra=True)], ignore_index=True)
+    h["extra"] = h["extra"].fillna(False).astype(bool)
+    h = h.sort_values("cv_auc", ascending=False).reset_index(drop=True)
+    h["modelo"] = [m + " †" if e else m for m, e in zip(h["modelo"], h["extra"])]
     out = h[["modelo", "cv_auc", "cv_std", "auc_holdout", "accuracy", "precision", "recall", "f1"]]
     out.columns = ["Modelo", "AUC CV", "± std", "AUC hold-out", "Accuracy", "Precision", "Recall", "F1"]
     return table(out, {c: f3 for c in out.columns[1:]})
@@ -121,13 +150,13 @@ def annex_tables(files, with_train):
         out = d[pcols].copy()
         out.columns = [c.replace("param_model__", "").replace("param_features__overview__", "ov_") for c in pcols]
         for c in out.columns:
-            out[c] = out[c].map(lambda v: "None" if pd.isna(v) else (f"{v:.4g}" if isinstance(v, float) else str(v)))
+            out[c] = out[c].map(lambda v: "None" if pd.isna(v) else (dc(f"{v:.4g}") if isinstance(v, float) else str(v)))
         out["media CV"] = d["mean_test_score"].map(f4).values
         out["std CV"] = d["std_test_score"].map(f4).values
         if with_train:
             out["media train"] = d["mean_train_score"].map(f4).values
         rng = pd.read_csv(RES / "hparams" / fname).mean_test_score
-        parts.append(f"<h4>{html.escape(title)} <span class='small'>(rango en {len(rng)} configuraciones: {rng.min():.3f} a {rng.max():.3f})</span></h4>" + table(out, cls="small"))
+        parts.append(f"<h4>{html.escape(title)} <span class='small'>(rango en {len(rng)} configuraciones: {dc(f"{rng.min():.3f}")} a {dc(f"{rng.max():.3f}")})</span></h4>" + table(out, cls="small"))
     return "\n".join(parts)
 
 
@@ -135,10 +164,12 @@ def main():
     extract_figures()
     binary = [("Regresión Logística", "Logistic_Regression.csv"), ("KNN", "KNN.csv"), ("Naive Bayes", "Naive_Bayes.csv"),
               ("Árbol de decisión", "Decision_Tree.csv"), ("Random Forest", "Random_Forest.csv"), ("Extra Trees", "Extra_Trees.csv"),
-              ("SVM (RBF)", "SVM_RBF.csv"), ("MLP", "MLP.csv"), ("LightGBM", "LightGBM.csv"), ("XGBoost", "XGBoost.csv")]
+              ("SVM (RBF)", "SVM_RBF.csv"), ("MLP", "MLP.csv"), ("LightGBM", "LightGBM.csv"), ("XGBoost", "XGBoost.csv"),
+              ("AdaBoost †", "extra_AdaBoost.csv"), ("Gradient Boosting †", "extra_Gradient_Boosting.csv"),
+              ("Hist Gradient Boosting †", "extra_Hist_Gradient_Boosting.csv"), ("LDA †", "extra_LDA.csv"), ("Bagging †", "extra_Bagging.csv")]
     genre = [("Regresión Logística (género)", "genre_Logistic_Regression.csv"), ("SVM lineal (género)", "genre_Linear_SVM.csv"),
              ("Complement NB (género)", "genre_Complement_NB.csv"), ("LightGBM (género)", "genre_LightGBM.csv")]
-    subs = {"{{T_ABL}}": t_ablation(), "{{T_MODELS}}": t_models(), "{{T_STACK}}": t_stack(), "{{T_GENRE}}": t_genre(),
+    subs = {"{{T_ABL}}": t_ablation(), "{{T_MODELS}}": t_models(), "{{T_TRANSF}}": t_transf(), "{{T_STACK}}": t_stack(), "{{T_GENRE}}": t_genre(),
             "{{T_GENRE_CLASS}}": t_genre_class(), "{{ANNEX_BINARY}}": annex_tables(binary, True),
             "{{ANNEX_GENRE}}": annex_tables(genre, False)}
     text = (REP / "informe_template.html").read_text(encoding="utf-8")
