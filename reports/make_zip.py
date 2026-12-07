@@ -8,7 +8,7 @@ OUT = ROOT / "entrega" / "MLSI_Obligatorio_2026S2_324592_JuanPabloBenitez.zip"
 INCLUDE_DIRS = ["notebooks", "src", "results", "reports"]
 INCLUDE_FILES = ["README.md", "requirements.txt"]
 SKIP_PARTS = {"__pycache__", ".ipynb_checkpoints", "figures"}
-SKIP_NAMES = {".gitkeep", "informe.html", "guia_defensa.md", "informe.pdf"}
+SKIP_NAMES = {".gitkeep", "informe.html", "guia_defensa.md", "informe.pdf", "documentacion.html", "documentacion.pdf"}
 
 OUT.parent.mkdir(exist_ok=True)
 with zipfile.ZipFile(OUT, "w", zipfile.ZIP_DEFLATED) as z:

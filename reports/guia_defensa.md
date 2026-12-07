@@ -40,7 +40,7 @@
 
 ### Género (`05_...`)
 - TF-IDF (unigramas y bigramas) de `overview` y `keywords` + metadatos; regresión logística con `class_weight='balanced'`.
-- Macro-F1 como métrica de selección. Balancear baja la accuracy (0,461 → 0,442) pero sube el macro-F1 (0,276 → 0,317).
+- Macro-F1 como métrica de selección. Balancear baja la accuracy (0,461 → 0,442) pero sube el macro-F1 (0,276 → 0,316).
 - Romance y Fantasy casi no se detectan; Drama↔Comedy se confunden mucho.
 
 ## 3. Preguntas probables y cómo responderlas
