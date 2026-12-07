@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Obligatorio MLSI 2026 S2 - Documentación</title>
+<style>
+  @page { size: Letter; margin: 20mm 20mm 20mm 20mm; @bottom-center { content: counter(page); font: 9pt Calibri, Carlito, Arial, sans-serif; color: #555; } }
+  @page :first { @bottom-center { content: ""; } }
+  body { font: 9.8pt/1.33 Calibri, Carlito, Arial, sans-serif; color: #000; text-align: left; }
+  h1 { font-size: 15pt; margin: 14pt 0 5pt; font-weight: 700; break-after: avoid; }
+  h2 { font-size: 12pt; margin: 9pt 0 3pt; font-weight: 700; break-after: avoid; }
+  h3 { font-size: 11pt; margin: 8pt 0 3pt; font-weight: 700; break-after: avoid; }
+  p { margin: 3pt 0 6pt; }
+  ul, ol { margin: 3pt 0 7pt; padding-left: 20pt; } li { margin: 2.5pt 0; }
+  table { border-collapse: collapse; margin: 5pt 0 8pt; font-size: 9.4pt; width: 94%; text-align: left; }
+  thead { display: table-header-group; }
+  th, td { border: 1px solid #000; padding: 3pt 5pt; vertical-align: top; }
+  th { background: #d9d9d9; font-weight: 700; }
+  tr { break-inside: avoid; }
+  table.num td, table.num th { text-align: center; } table.num td:first-child, table.num th:first-child { text-align: left; }
+  table.small { font-size: 8.2pt; width: 100%; } table.small td, table.small th { padding: 1.5pt 4pt; }
+  .fig { text-align: center; margin: 8pt 0 6pt; break-inside: avoid; }
+  .fig img { max-width: 100%; } .fig svg { width: 80%; height: auto; }
+  .cap { font-style: italic; font-size: 10pt; text-align: center; margin: 3pt 0 9pt; color: #222; }
+  .cover { text-align: center; padding-top: 50pt; page-break-after: always; }
+  .cover p { text-align: center; font-size: 13pt; margin: 14pt 0; }
+  .cover h1 { font-size: 22pt; margin: 110pt 0 22pt; }
+  .cover .names p { font-size: 11pt; margin: 10pt 0; }
+  .toc { page-break-after: always; }
+  .toc h1 { margin-top: 0; }
+  .toc div { display: flex; align-items: baseline; margin: 2.6pt 0; font-size: 10.5pt; }
+  .toc div.sub { padding-left: 24pt; }
+  .toc .t { white-space: nowrap; }
+  .toc .d { flex: 1; border-bottom: 1.4px dotted #555; margin: 0 4pt; transform: translateY(-3px); }
+  .pb { page-break-before: always; }
+  code { font-family: Consolas, "Courier New", monospace; font-size: 9.3pt; }
+  .small { font-size: 9pt; font-weight: normal; }
+  .two { display: flex; gap: 10pt; align-items: flex-start; } .two > div { flex: 1; }
+</style>
+</head>
+<body>
+
+<!-- ============ CARÁTULA ============ -->
+<div class="cover">
+  <p>Universidad ORT Uruguay</p>
+  <p>Facultad de Ingeniería</p>
+  <h1>Obligatorio - Clasificación de películas</h1>
+  <p>Machine Learning para Sistemas Inteligentes</p>
+  <p style="font-size:11pt">Semestre 2 de 2026 · Grupo M6B</p>
+  <div class="names" style="margin-top:90pt">
+    <p>Juan Benitez - 324592</p>
+    <p style="margin-top:30pt">Docentes: Johny Kidd Schenck, Sergio Fabián Yovine</p>
+  </div>
+</div>
+
+<!-- ============ ÍNDICE ============ -->
+<div class="toc">
+<h1>Índice</h1>
+{{TOC}}
+</div>
+
+<!-- ============ 1 ============ -->
+<h1>1. Alcance del trabajo</h1>
+<p>Esta documentación describe todo lo que pide la letra del obligatorio: dos tareas de clasificación sobre películas, la binaria <code>opinion</code> (competencia privada de Kaggle, métrica AUC-ROC) y la multiclase <code>main_genre_top10</code> (NLP). Explica cómo está armado el código, qué se decidió en cada paso y por qué, y cómo volver a obtener los resultados. Los números de cada experimento salen de los notebooks entregados, ya ejecutados, y de las tablas de <code>results/</code>.</p>
+<table>
+<thead><tr><th style="width:56%">Requerimiento</th><th style="width:16%">Estado</th><th>Dónde se explica</th></tr></thead>
+<tbody>
+<tr><td>Preprocesamiento: calidad de datos, tratamiento y efecto de las transformaciones</td><td>Completo</td><td>4.1</td></tr>
+<tr><td>Feature engineering: categóricas, variables nuevas, selección e impacto</td><td>Completo</td><td>4.2</td></tr>
+<tr><td>Modelos: todos los que resuelvan la tarea (15 algoritmos)</td><td>Completo</td><td>4.3</td></tr>
+<tr><td>Evaluación y selección: validación, hiperparámetros, métricas, tablas por algoritmo</td><td>Completo</td><td>4.3 y Anexo A</td></tr>
+<tr><td>Competencia de Kaggle: envío de probabilidades de la clase 1</td><td>Completo (2 envíos)</td><td>4.5</td></tr>
+<tr><td>Componente de investigación (Stacking Classifier)</td><td>Completo</td><td>4.4</td></tr>
+<tr><td>Modelo final, justificación e hiperparámetros</td><td>Completo</td><td>4.5</td></tr>
+<tr><td>Clasificación multiclase del género (NLP)</td><td>Completo</td><td>4.6</td></tr>
+<tr><td>Código con las celdas ya ejecutadas</td><td>Completo</td><td>2 y 6</td></tr>
+<tr><td>Cuerpo del informe de hasta 12 páginas (sin carátula, índice ni anexos)</td><td>Completo ({{BODY_PAGES}} páginas)</td><td>-</td></tr>
+<tr><td>Uso de inteligencia artificial generativa</td><td>Completo</td><td>12</td></tr>
+</tbody></table>
+<p><b>Datos.</b> <code>movies_train.csv</code> tiene 3602 filas y <code>movies_test.csv</code> 1201, con 14 columnas: numéricas (<code>budget</code>, <code>revenue</code>, <code>runtime</code>, <code>popularity</code>, <code>vote_count</code>), una fecha, categóricas (<code>original_language</code>, <code>status</code>, <code>director</code>) y texto (<code>overview</code>, <code>keywords</code>). Solo el train trae <code>opinion</code>. Los dos archivos traen <code>main_genre_top10</code>.</p>
+
+<!-- ============ 2 ============ -->
+<h1>2. Arquitectura del código</h1>
+<p>El trabajo son siete notebooks que se ejecutan en orden, tres módulos de código reutilizable en <code>src/</code> y una carpeta <code>results/</code> donde cada notebook deja sus tablas. Los notebooks no se pasan datos entre sí: cada uno lee los CSV originales y usa los mismos módulos, así que se puede ejecutar cualquiera por separado.</p>
+<table>
+<thead><tr><th style="width:30%">Componente</th><th style="width:38%">Qué hace</th><th>Deja en <code>results/</code></th></tr></thead>
+<tbody>
+<tr><td>01_eda.ipynb</td><td>Análisis exploratorio y calidad de datos</td><td>-</td></tr>
+<tr><td>02_preprocesamiento_features.ipynb</td><td>Variables nuevas y ablaciones por grupo</td><td>feature_ablation_*.csv, feature_set_final.csv, permutation_importance.csv</td></tr>
+<tr><td>02b_transformaciones_atipicos.ipynb</td><td>Mide el efecto de <code>log1p</code> y del recorte de atípicos</td><td>transformations_effect.csv</td></tr>
+<tr><td>03_modelos_binarios.ipynb</td><td>10 algoritmos, búsqueda de hiperparámetros, hold-out y envío a Kaggle</td><td>binary_models_holdout.csv, best_params_binary.json, hparams/, submission_binary_SVM_(RBF).csv</td></tr>
+<tr><td>03b_modelos_adicionales.ipynb</td><td>5 algoritmos más con el mismo protocolo</td><td>binary_models_extra_holdout.csv, hparams/extra_*.csv</td></tr>
+<tr><td>04_stacking.ipynb</td><td>Componente de investigación: Stacking contra los modelos base</td><td>stacking_cv.csv, stacking_holdout.csv, submission_binary_stacking_x3.csv</td></tr>
+<tr><td>05_nlp_genero.ipynb</td><td>Clasificación del género a partir del texto</td><td>genre_models_holdout.csv, genre_per_class.csv, hparams/genre_*.csv</td></tr>
+<tr><td>src/features.py, modeling.py y nlp.py</td><td><code>engineer</code> y preprocesadores; <code>model_zoo</code>, <code>build_pipeline</code> y <code>tuned_pipeline</code>; limpieza del texto del género</td><td>-</td></tr>
+<tr><td>reports/</td><td><code>build_report.py</code> arma las tablas y el PDF; <code>make_zip.py</code> arma la entrega</td><td>-</td></tr>
+</tbody></table>
+<p>La figura 1 muestra cómo se conectan las partes. Cada flecha va del que usa al que es usado, o del que escribe al archivo que deja.</p>
+<div class="fig">{{FIG_ARQ}}<div class="cap">Figura 1. Código, datos y resultados del trabajo (diagrama de componentes).</div></div>
+
+<!-- ============ 3 ============ -->
+<h1>3. Técnicas elegidas</h1>
+<p>La letra deja elegir cómo validar, qué métrica usar para seleccionar y qué técnica de investigación implementar. Se eligió cada cosa según qué necesita cada paso: si debe ser barata de repetir, si no debe filtrar información entre entrenamiento y validación, y si la decisión debe poder defenderse con números.</p>
+<table>
+<thead><tr><th style="width:24%">Paso</th><th style="width:30%">Técnica</th><th>Por qué</th></tr></thead>
+<tbody>
+<tr><td>Validación</td><td>Hold-out estratificado del 20% (semilla 42) y validación cruzada de 5 folds sobre el 80% restante; 5×2 para comparar ensambles</td><td>La letra permite Holdout o Cross-Validation. La validación cruzada elige modelos e hiperparámetros; el hold-out se usa una sola vez por modelo, solo para informar. Con 5×2 y los mismos folds en todos los modelos se compara fold por fold</td></tr>
+<tr><td>Fuga de información</td><td><code>Pipeline</code> y <code>ColumnTransformer</code> de scikit-learn [Pedregosa et al., 2011]</td><td>Imputación, escalado, <i>encodings</i> y TF-IDF se ajustan solo con el fold de entrenamiento. Es lo que evita que la validación "vea" datos que no debería</td></tr>
+<tr><td>Métrica en la tarea binaria</td><td>AUC-ROC</td><td>Es la de Kaggle y no depende de un umbral. Accuracy, precision, recall, F1 y la matriz de confusión se reportan con umbral 0,5</td></tr>
+<tr><td>Métrica en el género</td><td>Macro-F1</td><td>Las clases están desbalanceadas (Drama 25%, Romance 2%). La accuracy favorece a las grandes y el macro-F1 pesa igual a todas</td></tr>
+<tr><td>Hiperparámetros</td><td><code>RandomizedSearchCV</code>, de 12 a 30 configuraciones por modelo</td><td>Explora un rango amplio con menos costo que una grilla. El rango entre configuraciones queda registrado en el Anexo A</td></tr>
+<tr><td>Director (1942 valores)</td><td><i>Frequency encoding</i> y <i>target encoding</i> suavizado</td><td>El <i>one-hot</i> no es viable. <code>TargetEncoder</code> usa validación cruzada interna al ajustarse para no filtrar la etiqueta</td></tr>
+<tr><td>Texto en la tarea binaria</td><td>TF-IDF reducido a 20 componentes con SVD, por campo</td><td>Resume el vocabulario en pocas columnas que sirven a todos los modelos, también a los que no aceptan matrices ralas grandes</td></tr>
+<tr><td>Componente de investigación</td><td>Stacking Classifier (opción 2 de la letra)</td><td>Se podía medir con una comparativa formal contra los modelos base y reutilizaba los modelos ya tuneados. No se eligieron SHAP/LIME ni t-SNE/UMAP</td></tr>
+<tr><td>Comparar modelos</td><td>Diferencia de AUC fold a fold, test de Wilcoxon pareado e intervalo bootstrap</td><td>Las diferencias entre los mejores son de milésimas; sin esto no se puede decir si son reales</td></tr>
+</tbody></table>
+<p><b>Una sola partición para todo.</b> El hold-out se separa con <code>train_test_split(..., stratify=y, random_state=42)</code> en todos los notebooks de la tarea binaria, así que cada modelo se evalúa sobre las mismas 721 películas. La figura 2 resume el recorrido.</p>
+<div class="fig">{{FIG_PROT}}<div class="cap">Figura 2. Protocolo de validación y selección de la tarea binaria (diagrama de flujo).</div></div>
+
+<!-- ============ 4 ============ -->
+<h1>4. Diseño de cada parte</h1>
+
+<h2>4.1 Preprocesamiento y calidad de datos</h2>
+<p>El análisis completo está en <code>01_eda.ipynb</code>. La tabla resume cada hallazgo, la decisión y su efecto medido.</p>
+<table>
+<thead><tr><th style="width:27%">Hallazgo</th><th style="width:31%">Decisión</th><th>Efecto medido</th></tr></thead>
+<tbody>
+<tr><td><code>budget</code> = 0 en 21,3% de las filas, <code>revenue</code> = 0 en 29,3%, <code>runtime</code> = 0 en 24</td><td>0 pasa a NaN y se agrega un indicador <code>*_missing</code> por variable</td><td>Regresión logística +0,035 de AUC en CV; LightGBM sin cambio</td></tr>
+<tr><td>Variables con cola larga a la derecha</td><td><code>log1p</code> solo en los modelos sensibles a la escala</td><td>Baja mucho la asimetría (<code>popularity</code>: 8,15 a −0,30), pero el AUC solo mejora claramente en el MLP (+0,009); neutra en logística, SVM y KNN; nula en árboles</td></tr>
+<tr><td>Atípicos por regla del IQR (3% a 10% de cada variable)</td><td>No se eliminan filas; se mide el recorte p1-p99 de las variables</td><td>Recorte: +0,005 de AUC en logística y +0,003 en SVM (10 de 10 folds), +0,001 en KNN; sin efecto en árboles</td></tr>
+<tr><td>Faltantes en <code>keywords</code> (8,4%), <code>director</code>, <code>overview</code>, <code>runtime</code>, fecha</td><td>Mediana en modelos lineales, SVM, KNN y MLP; LightGBM y XGBoost los manejan solos; cadena vacía en el texto</td><td>-</td></tr>
+<tr><td><code>status</code> casi constante (99,8% 'Released'); <code>original_title</code> casi un identificador (3600 valores únicos)</td><td>Se descartan</td><td>-</td></tr>
+</tbody></table>
+<p><b>Train y test</b> se parecen: las medianas difieren menos de 17%, no hay idiomas nuevos y el rango de fechas coincide, así que la validación sobre train es una guía razonable. <b>Los atípicos son datos reales.</b> Son grandes éxitos de taquilla o películas de más de 200 minutos (<i>Lawrence of Arabia</i>, <i>Gone with the Wind</i>). Borrarlos le quitaría al modelo justamente las películas más influyentes. Por eso solo se midió qué pasa si se recortan sus valores.</p>
+<p><b>Un cero que significa "no se sabe".</b> Que el presupuesto esté o no reportado se relaciona con la etiqueta: <code>opinion</code>=1 en 51,6% de las películas con presupuesto conocido contra 41,1% sin él (54,5% contra 37,0% con ingresos). Por eso se conserva el indicador además de pasar el cero a NaN.</p>
+<p><b>Cómo se midió el efecto de las transformaciones (<code>02b</code>).</b> Con los hiperparámetros ya tuneados, CV 5×2 sobre el 80% de desarrollo y los mismos folds en todas las configuraciones: <b>A</b> es la usada (<code>log1p</code> solo en lineales, SVM, KNN y MLP; sin recorte), <b>B</b> invierte el <code>log1p</code>, <b>C</b> es A con recorte p1-p99 y <b>D</b> es sin <code>log1p</code> y con recorte. La tabla da el cambio de AUC contra A, con los folds mejores que A entre paréntesis (de 10) y un asterisco si el Wilcoxon pareado da p &lt; 0,05.</p>
+{{T_TRANSF}}
+<p>Las ganancias (0,003 a 0,008) son menores que el desvío entre folds (≈0,01) y que la mejora del stacking, así que no se rehizo el pipeline ni los envíos a Kaggle. Queda la salvedad de que los hiperparámetros se tunearon con la configuración A, que sale levemente favorecida.</p>
+
+<h2>4.2 Feature engineering</h2>
+<p><b>Fecha.</b> <code>release_year</code> y <code>release_month</code>. La opinión positiva baja con el año (correlación de Spearman −0,14).</p>
+<p><b>Categóricas.</b> El idioma se agrupa en {en, fr, es, otros}, porque 'en' es el 93,7% y el resto es muy raro, y junto con <code>main_genre_top10</code> pasa por <i>one-hot</i>. El género está en test, así que es legítimo usarlo como entrada de la tarea binaria. El director combina <i>frequency</i> y <i>target encoding</i> (sección 3).</p>
+<p><b>Ratios.</b> <code>roi</code> = revenue/budget (solo si ambos se conocen), <code>votes_per_year</code> = vote_count/(antigüedad+1) y <code>popularity_per_vote</code>. Normalizan el éxito por inversión y por antigüedad.</p>
+<p><b>Texto.</b> TF-IDF de <code>keywords</code> y <code>overview</code> (<code>min_df</code>=5, <code>max_df</code>=0,5, stopwords en inglés, <code>sublinear_tf</code>) con SVD a 20 componentes por campo. También se probaron longitudes y conteos (<code>text_stats</code>).</p>
+<p><b>Selección e impacto.</b> Se hicieron dos ablaciones con CV 5×2 sobre las 3602 filas del train: <i>acumulativa</i> (se parte de las cinco numéricas crudas y se agrega un grupo por vez) y <i>quitando uno</i> del conjunto completo. La variabilidad entre folds es de ≈0,015 de AUC, pero las comparaciones usan los mismos folds.</p>
+{{T_ABL}}
+<ul>
+  <li><b>Mayor aporte: idioma y género.</b> +0,025 en LightGBM y +0,032 en la logística al agregarlos, y son los que más perjudican al quitarlos (−0,014 y −0,021). Le siguen la fecha en los árboles y el tratamiento de ceros en la logística.</li>
+  <li><b>Aporte menor: director, ratios y TF-IDF.</b> Suman entre +0,002 y +0,008, no perjudican y se conservan.</li>
+  <li><b>Descartado: <code>text_stats</code>.</b> Resta 0,005 en LightGBM y es neutro en la logística. El conjunto final (70 columnas) da 0,844 (LightGBM) y 0,821 (logística) contra 0,843 y 0,820 con todo.</li>
+  <li><b>Importancia individual.</b> Por permutación, las que más AUC pierden son <code>vote_count</code> (−0,068), <code>budget</code> (−0,060) y <code>runtime</code> (−0,045). <code>budget</code> casi no se correlaciona con la etiqueta por sí sola, pero ayuda mucho en interacción. Sale de un solo hold-out, así que es orientativa.</li>
+</ul>
+
+<h2>4.3 Modelos y evaluación</h2>
+<p>Se implementaron 15 algoritmos: regresión logística, KNN, Naive Bayes gaussiano, árbol de decisión, Random Forest, Extra Trees, SVM con kernel RBF, MLP, LightGBM [Ke et al., 2017] y XGBoost en <code>03</code>, y AdaBoost, Gradient Boosting, Histogram Gradient Boosting, LDA y Bagging de árboles en <code>03b</code> con el mismo protocolo. Cada uno va en un <code>Pipeline</code> con su preprocesador, se ajusta con <code>RandomizedSearchCV</code> (5 folds, AUC) y el mejor de cada algoritmo se evalúa <b>una sola vez</b> en el hold-out. Las probabilidades del SVM salen del escalado de Platt. Los algoritmos marcados con † son los de <code>03b</code>.</p>
+{{T_MODELS}}
+<p><b>Matrices de confusión.</b> Están en el Anexo B (las de los 15 algoritmos). El SVM, en 721 películas, tiene accuracy 0,761, precision 0,779 y recall 0,722: con umbral 0,5 deja pasar más falsos negativos (99) que falsos positivos (73). KNN es lo contrario: precision 0,795 y recall 0,523, con 170 falsos negativos. Las curvas ROC de los 10 modelos del notebook 03 están en el notebook.</p>
+<ul>
+  <li><b>Empate técnico arriba.</b> SVM (AUC de CV 0,840), XGBoost (0,839) y LightGBM (0,838) difieren en milésimas, menos que el desvío entre folds (≈0,012 a 0,015). El IC95% bootstrap del AUC del SVM en el hold-out, [0,819; 0,873], cubre a los siete primeros (hasta AdaBoost). Una sola partición es ruidosa: la logística da 0,825 en CV y 0,808 en el hold-out.</li>
+  <li><b>Ninguno de los cinco adicionales supera al top 3.</b> Gradient Boosting (0,835), Histogram Gradient Boosting (0,833) y AdaBoost (0,830) rinden como las otras variantes de boosting, algo por debajo. LDA (0,821) se comporta como la logística y Bagging (0,816) como Random Forest (0,820).</li>
+  <li><b>Los boosting sobreajustan:</b> XGBoost y LightGBM llegan a ≈0,999 de AUC en entrenamiento contra ≈0,84 en validación, y SVM, MLP y logística a ≈0,90 a 0,92.</li>
+</ul>
+<p>Las tablas por algoritmo, con las cinco mejores configuraciones y el rango de AUC entre todas las exploradas, están en el Anexo A.</p>
+
+<h2>4.4 Componente de investigación: Stacking Classifier</h2>
+<p>Se eligió la opción de <i>ensemble learning</i>: un Stacking que combina tres algoritmos de naturaleza distinta, con una comparativa formal contra los modelos base. Código en <code>04_stacking.ipynb</code>.</p>
+<p><b>Justificación.</b> El <i>stacked generalization</i> [Wolpert, 1992] entrena modelos base (nivel 0) y un meta-modelo (nivel 1) que aprende a combinar sus predicciones, que son <i>out-of-fold</i> para no premiar a los que más sobreajustan. Es análogo a las regresiones apiladas de Breiman [1996]. Sirve si los modelos base cometen errores distintos, por eso se combinan familias diferentes: SVM (kernel), boosting de árboles y regresión logística (lineal) rinden parecido pero son distintos.</p>
+<p><b>Metodología.</b> <b>Stacking x3:</b> logística, SVM RBF y LightGBM, cada uno como <code>Pipeline</code> completo con los hiperparámetros de 4.3. <b>Stacking x5:</b> suma Random Forest y MLP. El meta-modelo es una regresión logística sobre las probabilidades, con <code>cv</code>=5 interno. La comparación usa CV 5×2 con los mismos folds, el hold-out, un intervalo bootstrap pareado y un <i>soft voting</i> (promedio simple) como control, para separar "combinar" de "aprender a combinar".</p>
+{{T_STACK}}
+<div class="two">
+  <div class="fig"><img src="figures/fig7_stacking_folds.png" style="width:100%"><div class="cap">Figura 3. AUC por fold (10 folds, CV 5×2).</div></div>
+  <div class="fig"><img src="figures/fig8_confusion_stacking.png" style="width:100%"><div class="cap">Figura 4. Matrices de confusión en el hold-out: SVM, promedio simple y Stacking x3.</div></div>
+</div>
+<ul>
+  <li><b>La mejora existe pero es chica.</b> El Stacking x3 supera al SVM en +0,0075 de AUC en CV y gana en los 10 folds (Wilcoxon p≈0,002, orientativo porque los folds repetidos no son independientes). En el hold-out la diferencia es +0,0055 con IC95% [−0,003; +0,015], que incluye al cero.</li>
+  <li><b>Casi todo viene de combinar.</b> El promedio simple da +0,006 en CV; el meta-modelo agrega ≈0,0015.</li>
+  <li><b>Más modelos no ayudan.</b> El x5 rinde igual que el x3 (0,8476) con tres veces el costo; RF y MLP son redundantes (correlación de Spearman de sus probabilidades con LightGBM y SVM: 0,94 y 0,96).</li>
+  <li><b>En la matriz de confusión</b> baja los falsos negativos del SVM (99 a 91) sin subir los falsos positivos (73 en ambos): accuracy 0,773 contra 0,761, recall 0,744 contra 0,722 y precision 0,784 contra 0,779.</li>
+  <li><b>Diversidad limitada.</b> Las probabilidades de los modelos base se correlacionan entre 0,86 y 0,96. El meta-modelo pesa sobre todo a SVM (coeficiente 2,6) y LightGBM (2,4); la logística casi no aporta (0,5). Lo que enseña del problema: los tres modelos sacan casi la misma señal de las variables, y el techo de ≈0,85 de AUC parece venir de los datos más que del algoritmo (es una hipótesis; no se probó con más información).</li>
+  <li><b>Costo.</b> ≈140 s contra ≈16 s del SVM en CV 5×2, en 8 núcleos, para ≈0,006 a 0,008 de AUC. Conviene si se prioriza el AUC, pero la mejora está en el orden del ruido de Kaggle.</li>
+</ul>
+
+<h2>4.5 Modelo final y resultado en Kaggle</h2>
+<table>
+<thead><tr><th style="width:8%">Envío</th><th style="width:40%">Modelo</th><th style="width:26%">AUC local (CV / hold-out)</th><th>Score público de Kaggle</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>SVM (RBF), reentrenado con todo el train</td><td>0,840 / 0,847</td><td><b>0,82064</b></td></tr>
+<tr><td>2</td><td>Stacking x3</td><td>0,848 / 0,853</td><td><b>0,82924</b></td></tr>
+</tbody></table>
+<p>En los dos envíos se subieron probabilidades de la clase 1, sin umbral. El score del primero (0,821) queda unos 0,02 debajo de la estimación local pero dentro del intervalo del hold-out; el score público usa solo una parte del test y es ruidoso. El Stacking mejoró +0,0086, en el mismo sentido que en validación (+0,0075 en CV y +0,0055 en hold-out). Por sí sola esa diferencia no es concluyente, pero las tres mediciones coinciden.</p>
+<p><b>Modelo elegido: Stacking x3</b> (logística, SVM RBF y LightGBM, con meta-modelo logístico), con score público de 0,82924. Es el de mayor AUC en CV (0,848) y en hold-out (0,853), y mejora al SVM en los 10 folds. Como el hold-out solo no alcanza para afirmar que sea mejor, la elección se apoya en la CV y se confirmó en Kaggle. Se reentrena con todo <code>movies_train.csv</code> y predice la probabilidad de la clase 1 en test.</p>
+<p><b>Robustez.</b> Gana en los 10 folds, así que no depende de una partición favorable; su desvío entre folds (0,012) es parecido al del SVM (0,011) y combina tres familias distintas, por lo que en principio un hiperparámetro mal elegido en un modelo pesa menos (esto último no se midió de forma específica).</p>
+<p><b>Hiperparámetros seleccionados y su impacto.</b></p>
+<ul>
+  <li><b>SVM RBF:</b> C ≈ 6,4 y γ ≈ 0,013. C penaliza los errores (alto: frontera más ajustada, más riesgo de sobreajuste) y γ fija el alcance del kernel (alto: frontera más local). Fue el modelo más sensible: entre 12 configuraciones el AUC de CV fue de 0,732 a 0,840, y con C y γ pequeños a la vez subajusta.</li>
+  <li><b>LightGBM:</b> 314 árboles, <i>learning rate</i> 0,021, 24 hojas, <code>min_child_samples</code> 18, <code>subsample</code> 0,71, <code>colsample_bytree</code> 0,86 y <code>reg_lambda</code> 0,036. Un <i>learning rate</i> bajo con muchos árboles es más estable y el muestreo de filas y columnas regulariza. Rango de AUC entre configuraciones: 0,816 a 0,838.</li>
+  <li><b>Regresión logística:</b> C ≈ 0,98 (regularización L2 moderada). <b>Meta-modelo:</b> logística con C=1.</li>
+</ul>
+
+<h2>4.6 Clasificación multiclase del género (NLP)</h2>
+<p>Objetivo: predecir <code>main_genre_top10</code> (11 clases). Código en <code>05_nlp_genero.ipynb</code>, con el mismo protocolo (hold-out del 20% y CV de 5 folds) y macro-F1 para seleccionar. No se usa <code>opinion</code>, que no existe en test, ni se entrena con etiquetas de test.</p>
+<p><b>Texto.</b> Minúsculas, solo letras (se sacan números y puntuación), tokenización, stopwords en inglés, tokens de dos letras o menos fuera y, opcionalmente, <i>stemming</i> Snowball. Con una logística, el macro-F1 en CV fue 0,237 con solo minúsculas, 0,244 con stopwords y 0,233 con stemming, con desvío de 0,012 a 0,020: <b>las diferencias no son concluyentes</b>, y se usó stopwords por tener el valor más alto. La representación es TF-IDF con unigramas y bigramas (<code>sublinear_tf</code>, <code>max_df</code>=0,8), por separado para <code>overview</code> y <code>keywords</code>, más metadatos opcionales.</p>
+<p><b>Qué información ayuda</b> (logística, macro-F1 en CV): solo <code>overview</code> 0,197; con <code>keywords</code> 0,244; con metadatos 0,284; con balanceo de clases 0,313.</p>
+<p><b>Modelos.</b> Regresión logística multinomial, SVM lineal, Complement Naive Bayes (sin metadatos, porque pide entradas no negativas) y LightGBM, con búsqueda aleatoria optimizando macro-F1. Líneas base en el hold-out: siempre la clase mayoritaria (Drama) da accuracy 0,248 y macro-F1 0,036; el azar estratificado, 0,140 y 0,081.</p>
+{{T_GENRE}}
+<p>El mejor por macro-F1 de CV es la logística (accuracy 0,442; macro-F1 0,316), prácticamente empatada con el SVM lineal y LightGBM. Reentrenada con todo el train y evaluada en <code>movies_test.csv</code>, sin decidir nada a partir de ese resultado, da accuracy 0,441 y macro-F1 0,321, consistente con la validación.</p>
+{{T_GENRE_CLASS}}
+<div class="two">
+  <div class="fig"><img src="figures/fig9_confusion_genero.png" style="width:100%"><div class="cap">Figura 5. Matriz de confusión del modelo final del género (conteos y normalizada por fila).</div></div>
+  <div class="fig"><img src="figures/fig10_recall_desbalance.png" style="width:100%"><div class="cap">Figura 6. Recall por clase con y sin balanceo, ordenadas por tamaño.</div></div>
+</div>
+<ul>
+  <li><b>Qué se confunde.</b> Drama con Comedy (37 dramas predichos como comedia y 36 comedias como drama, ≈21% a 23% de cada clase), Action con Adventure (25% de Adventure sale como Action) y "others" hacia Drama y Comedy. Son géneros grandes con vocabulario genérico, y muchas películas son de varios géneros a la vez (una comedia dramática), pero el dataset registra uno solo.</li>
+  <li><b>Efecto del desbalance.</b> Sin balancear, la accuracy es mayor (0,461) pero el macro-F1 es 0,276: el modelo favorece a las grandes (recall 0,67 en Drama contra 0,07 en Crime y Thriller y 0,00 en Romance). Con <code>class_weight='balanced'</code> la accuracy baja a 0,442 y el macro-F1 sube a 0,316, porque mejora el recall de las chicas (Animation 0,11 a 0,37, Thriller 0,07 a 0,25, Crime 0,07 a 0,20). La correlación entre el tamaño de la clase y su recall pasa de 0,93 a 0,83: corrige parte del sesgo, no todo.</li>
+  <li><b>Clases no resueltas:</b> Romance (recall 0,00) y Fantasy (0,06), con 63 y 68 ejemplos de entrenamiento, que se solapan con Drama, Comedy y Adventure.</li>
+  <li><b>Señal real.</b> Los coeficientes recuperan términos coherentes ("slasher", "killer" en Horror; "detective", "murder" en Crime; "musical" en Animation; "werewolf", "witch" en Fantasy).</li>
+</ul>
+
+<!-- ============ 5 ============ -->
+<h1>5. Decisiones generales</h1>
+<ul>
+  <li><b>Todo lo que aprende de los datos va dentro del Pipeline.</b> Imputación, escalado, <i>encodings</i> y TF-IDF se ajustan con el fold de entrenamiento. <code>engineer()</code> solo deriva columnas fila a fila y no aprende nada, por eso se puede aplicar igual a train y test.</li>
+  <li><b>El hold-out se usa una sola vez por modelo.</b> Se usa para informar el desempeño, no para ajustar ni elegir. La elección sale de la validación cruzada.</li>
+  <li><b>Las diferencias chicas se dicen chicas.</b> Si dos modelos difieren menos que el desvío entre folds, el informe lo dice como empate técnico y no como una victoria.</li>
+</ul>
+
+<!-- ============ 6 ============ -->
+<h1>6. Cómo ejecutarlo</h1>
+<h2>6.1 Cómo ejecutarlo</h2>
+<p>Se necesita Python 3.12. Los datos no vienen en el zip: hay que bajarlos de la competencia de Kaggle (<code>mlsi-segundo-semestre-2026</code>) y dejar <code>movies_train.csv</code> y <code>movies_test.csv</code> en <code>data/raw/</code>.</p>
+<ol>
+  <li>Crear el entorno y las librerías: <code>py -3 -m venv .venv</code>, activarlo y <code>pip install -r requirements.txt</code> (versiones exactas).</li>
+  <li>Ejecutar los notebooks desde la carpeta <code>notebooks/</code>, en este orden: 01, 02, 02b, 03, 03b, 04 y 05 (con Jupyter, o con <code>jupyter nbconvert --execute --inplace</code>). Cada uno se puede correr solo, pero 03 deja los hiperparámetros en <code>results/best_params_binary.json</code>, que usan 02b y 04.</li>
+  </ol>
+<p><b>Cuánto tarda.</b> En esta máquina (8 núcleos), el notebook 03b tarda unos 26 minutos (AdaBoost 9, Gradient Boosting 6, Histogram Gradient Boosting 6, Bagging 5 y LDA menos de 1). La comparación del stacking en CV 5×2 tarda ≈140 s.</p>
+<h2>6.2 Armado del PDF y del zip</h2>
+<p><code>python reports/build_report.py</code> extrae las figuras de los notebooks ejecutados, arma las tablas desde <code>results/</code> e imprime el PDF con Chrome. <code>python reports/make_zip.py</code> arma la entrega: informe, README, requirements, notebooks, <code>src/</code> y <code>results/</code>, sin datos, sin entorno virtual y sin credenciales. Pesa ≈2 MB, lejos del límite de 40 MB.</p>
+<!-- ============ 7 ============ -->
+<h1>7. Configuración</h1>
+<p>No hay variables de entorno: los parámetros están fijos en el código, para que cualquiera obtenga lo mismo. La tabla junta los que más influyen.</p>
+<table>
+<thead><tr><th style="width:38%">Parámetro</th><th style="width:22%">Dónde</th><th>Valor</th></tr></thead>
+<tbody>
+<tr><td>Semilla</td><td>src/modeling.py</td><td>42</td></tr>
+<tr><td>Hold-out</td><td>notebooks 03, 03b y 04</td><td>20%, estratificado (721 películas)</td></tr>
+<tr><td>Folds de la búsqueda de hiperparámetros</td><td>03, 03b y 05</td><td>5 (AUC; género: macro-F1); comparaciones 5×2 con los mismos folds</td></tr>
+<tr><td>Configuraciones por modelo</td><td>src/modeling.py</td><td>12 a 30 (15 a 20 en los adicionales)</td></tr>
+<tr><td>TF-IDF de la tarea binaria</td><td>src/features.py</td><td><code>min_df</code>=5, <code>max_df</code>=0,5, SVD de 20 componentes</td></tr>
+<tr><td>Recorte de atípicos (solo en 02b)</td><td>src/features.py</td><td>percentiles 1 y 99, aprendidos en el fold de entrenamiento</td></tr>
+<tr><td>TF-IDF del género</td><td>src/nlp.py</td><td>unigramas y bigramas, <code>max_df</code>=0,8, <code>sublinear_tf</code></td></tr>
+</tbody></table>
+
+<!-- ============ 8 ============ -->
+<h1>8. Supuestos</h1>
+<ul>
+  <li><b>Un cero en <code>budget</code>, <code>revenue</code> o <code>runtime</code> es un dato desconocido.</b> Ninguna película cuesta o recauda exactamente 0.</li>
+  <li><b>El género se puede usar para predecir <code>opinion</code>.</b> Está en el test, así que usarlo como entrada no depende de nada que no se tenga al predecir.</li>
+  <li><b>Los atípicos son datos reales</b> y no se eliminan.</li>
+  <li><b>En los experimentos de preprocesamiento y de variables se mide solo el AUC,</b> que es la métrica de selección; accuracy, precision, recall, F1 y matriz de confusión se registran en la comparación de modelos y en el género.</li>
+  <li><b>Los modelos finales se reentrenan con todo el train</b> con los hiperparámetros elegidos en la validación, para predecir el test.</li>
+  <li><b>Las etiquetas del test de género se usan solo para evaluar</b> una vez el modelo ya elegido, nunca para entrenar ni para decidir. Se asume que la letra lo permite; se consulta con los docentes.</li>
+  <li><b>El género se predice con texto y metadatos, sin <code>director</code>.</b> Solo el 55% de los directores de test aparecen en train, así que aportaría poco.</li>
+</ul>
+
+<!-- ============ 9 ============ -->
+<h1>9. Cambios durante el trabajo</h1>
+<p>Una revisión del informe contra la letra encontró huecos que se cerraron antes de entregar:</p>
+<table>
+<thead><tr><th style="width:21%">Cambio</th><th style="width:27%">Antes</th><th style="width:27%">Ahora</th><th>Motivación</th></tr></thead>
+<tbody>
+<tr><td>Efecto de <code>log1p</code></td><td>Se decía que ayuda a lineales, SVM y KNN, sin medirlo</td><td>Medido en 02b: solo ayuda al MLP</td><td>La letra pide evaluar el efecto de las transformaciones</td></tr>
+<tr><td>Atípicos</td><td>Solo se decidía no eliminarlos</td><td>También se mide el recorte p1-p99</td><td>La letra pide discutir su impacto</td></tr>
+<tr><td>Modelos</td><td>10 algoritmos</td><td>15 (03b)</td><td>La letra pide todos los que resuelvan la tarea</td></tr>
+<tr><td>Matrices de confusión</td><td>Solo en los notebooks</td><td>En el informe (figura 4) y en el Anexo B</td><td>La letra pide registrarlas por experimento</td></tr>
+<tr><td>Modelo final</td><td>SVM</td><td>Stacking x3</td><td>Mejor score de Kaggle (0,829 contra 0,821) y mejor AUC local</td></tr>
+<tr><td>Validación de la ablación</td><td>La descripción decía que todo se validó sobre el 80% de desarrollo</td><td>Se aclara que la ablación usó todo el train (sección 10)</td><td>Describir el protocolo como fue</td></tr>
+</tbody></table>
+
+<!-- ============ 10 ============ -->
+<h1>10. Errores conocidos y posibles mejoras</h1>
+<ul>
+  <li><b>La ablación de variables usó todo el train.</b> Se hizo con CV 5×2 antes de separar el hold-out, así que esa decisión "vio" las filas que luego fueron hold-out. El efecto esperado es pequeño (se evaluaron 7 grupos y se descartó solo uno, por ≈0,001 de AUC). La mejora es repetirla solo sobre el 80%.</li>
+  <li><b>Los hiperparámetros se tunearon sobre el mismo 80% que se usa para comparar.</b> Hay un optimismo leve, común a todos los modelos. Una validación anidada lo resolvería.</li>
+  <li><b>La búsqueda de hiperparámetros es corta</b> (12 a 30 configuraciones, 15 a 20 en los adicionales), y el ranking entre algoritmos cercanos no es concluyente.</li>
+  <li><b>El efecto de <code>log1p</code> y del recorte se midió con hiperparámetros tuneados para la configuración original.</b> Tunear cada configuración podría cambiar un poco las diferencias.</li>
+  <li><b>La mejora del stacking (+0,0075) está en el orden del ruido de Kaggle</b> y en el hold-out su intervalo incluye al cero. La elección se apoya en la CV y en la coincidencia de tres mediciones.</li>
+  <li><b>El género se predice solo con TF-IDF.</b> Los <i>embeddings</i> preentrenados capturarían mejor la semántica. Romance y Fantasy no se detectan.</li>
+  <li><b>El segundo envío a Kaggle falló desde la consola</b> por un error de certificados (<code>CERTIFICATE_VERIFY_FAILED</code>) en la red de la máquina; el archivo del Stacking se subió a mano desde la página de la competencia.</li>
+  <li><b>El zip no se probó en otra máquina</b> ni con otras versiones de las librerías; <code>requirements.txt</code> fija las usadas.</li>
+</ul>
+
+<!-- ============ 11 ============ -->
+<h1>11. Pruebas realizadas</h1>
+<table>
+<thead><tr><th style="width:55%">Prueba</th><th>Resultado</th></tr></thead>
+<tbody>
+<tr><td>Nada que aprenda de los datos queda fuera del Pipeline</td><td>Revisado en <code>src/features.py</code>, <code>modeling.py</code> y <code>nlp.py</code></td></tr>
+<tr><td>Comparaciones de modelos con los mismos folds</td><td>Stacking x3 gana al SVM en los 10 folds (Wilcoxon p≈0,002)</td></tr>
+<tr><td>Score público contra estimación local</td><td>SVM: 0,821 contra 0,840 y 0,847; dentro del intervalo del hold-out</td></tr>
+<tr><td>Reejecución completa de <code>02b</code> desde cero, en una carpeta aparte</td><td>Las 9 salidas con texto son idénticas a las entregadas</td></tr>
+<tr><td>El autor reejecutó un notebook y contrastó las cifras del informe con <code>results/</code></td><td>Los mismos números</td></tr>
+<tr><td>Zip extraído en una carpeta limpia</td><td>7 notebooks ejecutados, sin errores ni celdas sin correr; sin datos, entorno virtual ni credenciales; ≈2 MB</td></tr>
+<tr><td>Envíos a Kaggle</td><td>Subidos por el autor: SVM 0,82064 y Stacking 0,82924</td></tr>
+</tbody></table>
+
+<!-- ============ 12 ============ -->
+<h1>12. Uso de inteligencia artificial</h1>
+<p>Se usó <b>Claude (Anthropic), a través de Claude Code</b>, como apoyo en todo el trabajo: para generar y ejecutar el código de los notebooks y de <code>src/</code> (análisis exploratorio, pipelines, búsqueda de hiperparámetros, stacking, NLP), planificar el trabajo, analizar los resultados y redactar un borrador de esta documentación y del informe a partir de las tablas de <code>results/</code>.</p>
+<p>Todo lo que se generó con la herramienta se revisó y se contrastó antes de integrarlo. Las cifras salen de los notebooks ejecutados, y se corrigieron las afirmaciones del asistente que no coincidían con ellas (por ejemplo, la del <code>log1p</code>, sección 9). El autor leyó los notebooks y el código de <code>src/</code>, reejecutó un notebook y comprobó que da los mismos números, subió los envíos a Kaggle y copió los scores reales. Las referencias las propuso el asistente y las verificó el autor contra las fuentes. El diseño y las decisiones son del autor, que se hace responsable del resultado y de poder explicarlo en la defensa.</p>
+
+<h3>Referencias</h3>
+<p>Breiman, L. (1996). Stacked regressions. <i>Machine Learning</i>, 24(1), 49-64.</p>
+<p>Ke, G. et al. (2017). LightGBM: A highly efficient gradient boosting decision tree. <i>Advances in Neural Information Processing Systems</i>, 30.</p>
+<p>Pedregosa, F. et al. (2011). Scikit-learn: Machine learning in Python. <i>Journal of Machine Learning Research</i>, 12, 2825-2830.</p>
+<p>Wolpert, D. H. (1992). Stacked generalization. <i>Neural Networks</i>, 5(2), 241-259.</p>
+
+<!-- ============ ANEXOS ============ -->
+<div class="pb"></div>
+<h1>Anexo A - Tablas de hiperparámetros por algoritmo</h1>
+<p>Para cada algoritmo se muestran las 5 mejores configuraciones de la búsqueda aleatoria (CV de 5 folds sobre el 80% de desarrollo) con su desempeño medio. El rango del título es el mínimo y el máximo del AUC (binaria) o del macro-F1 (género) entre todas las configuraciones exploradas, y muestra qué tan sensible es cada algoritmo. Los resultados completos están en <code>results/hparams/</code>.</p>
+<h2>A.1 Tarea binaria (métrica: AUC-ROC)</h2>
+{{ANNEX_BINARY}}
+<h2>A.2 Tarea de género (métrica: macro-F1)</h2>
+{{ANNEX_GENRE}}
+
+<div class="pb"></div>
+<h1>Anexo B - Matrices de confusión de la tarea binaria</h1>
+<div class="fig"><img src="figures/fig6_confusion_10modelos.png" style="width:100%"><div class="cap">Figura 7. Matrices de confusión de los 10 modelos del notebook 03 en el hold-out (umbral 0,5), ordenadas por AUC de CV.</div></div>
+<div class="fig"><img src="figures/fig12_confusion_extra.png" style="width:100%"><div class="cap">Figura 8. Matrices de confusión en el hold-out (umbral 0,5) de los cinco algoritmos adicionales (notebook 03b), ordenadas por AUC de CV.</div></div>
+
+</body>
+</html>
