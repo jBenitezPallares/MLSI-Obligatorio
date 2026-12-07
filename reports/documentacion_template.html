@@ -105,7 +105,7 @@
 <thead><tr><th style="width:24%">Paso</th><th style="width:30%">Técnica</th><th>Por qué</th></tr></thead>
 <tbody>
 <tr><td>Validación</td><td>Hold-out estratificado del 20% (semilla 42) y validación cruzada de 5 folds sobre el 80% restante; 5×2 para comparar ensambles</td><td>La letra permite Holdout o Cross-Validation. La validación cruzada elige modelos e hiperparámetros; el hold-out se usa una sola vez por modelo, solo para informar. Con 5×2 y los mismos folds en todos los modelos se compara fold por fold</td></tr>
-<tr><td>Fuga de información</td><td><code>Pipeline</code> y <code>ColumnTransformer</code> de scikit-learn</td><td>Imputación, escalado, <i>encodings</i> y TF-IDF se ajustan solo con el fold de entrenamiento. Es lo que evita que la validación "vea" datos que no debería</td></tr>
+<tr><td>Fuga de información</td><td><code>Pipeline</code> y <code>ColumnTransformer</code> de scikit-learn [Pedregosa et al., 2011]</td><td>Imputación, escalado, <i>encodings</i> y TF-IDF se ajustan solo con el fold de entrenamiento. Es lo que evita que la validación "vea" datos que no debería</td></tr>
 <tr><td>Métrica en la tarea binaria</td><td>AUC-ROC</td><td>Es la de Kaggle y no depende de un umbral. Accuracy, precision, recall, F1 y la matriz de confusión se reportan con umbral 0,5</td></tr>
 <tr><td>Métrica en el género</td><td>Macro-F1</td><td>Las clases están desbalanceadas (Drama 25%, Romance 2%). La accuracy favorece a las grandes y el macro-F1 pesa igual a todas</td></tr>
 <tr><td>Hiperparámetros</td><td><code>RandomizedSearchCV</code>, de 12 a 30 configuraciones por modelo</td><td>Explora un rango amplio con menos costo que una grilla. El rango entre configuraciones queda registrado en el Anexo A</td></tr>
@@ -156,7 +156,7 @@
 {{T_MODELS}}
 <p><b>Matrices de confusión.</b> Están en el Anexo B (las de los 15 algoritmos). El SVM, en 721 películas, tiene accuracy 0,761, precision 0,779 y recall 0,722: con umbral 0,5 deja pasar más falsos negativos (99) que falsos positivos (73). KNN es lo contrario: precision 0,795 y recall 0,523, con 170 falsos negativos. Las curvas ROC de los 10 modelos del notebook 03 están en el notebook.</p>
 <ul>
-  <li><b>Empate técnico arriba.</b> SVM (AUC de CV 0,840), XGBoost (0,839) y LightGBM (0,838) difieren en milésimas, menos que el desvío entre folds (≈0,012 a 0,015). El IC95% bootstrap del AUC del SVM en el hold-out, [0,819; 0,873], cubre a los cuatro primeros. Una sola partición es ruidosa: la logística da 0,825 en CV y 0,808 en el hold-out.</li>
+  <li><b>Empate técnico arriba.</b> SVM (AUC de CV 0,840), XGBoost (0,839) y LightGBM (0,838) difieren en milésimas, menos que el desvío entre folds (≈0,012 a 0,015). El IC95% bootstrap del AUC del SVM en el hold-out, [0,819; 0,873], cubre a los siete primeros (hasta AdaBoost). Una sola partición es ruidosa: la logística da 0,825 en CV y 0,808 en el hold-out.</li>
   <li><b>Ninguno de los cinco adicionales supera al top 3.</b> Gradient Boosting (0,835), Histogram Gradient Boosting (0,833) y AdaBoost (0,830) rinden como las otras variantes de boosting, algo por debajo. LDA (0,821) se comporta como la logística y Bagging (0,816) como Random Forest (0,820).</li>
   <li><b>Los boosting sobreajustan:</b> XGBoost y LightGBM llegan a ≈0,999 de AUC en entrenamiento contra ≈0,84 en validación, y SVM, MLP y logística a ≈0,90 a 0,92.</li>
 </ul>
@@ -176,7 +176,7 @@
   <li><b>Casi todo viene de combinar.</b> El promedio simple da +0,006 en CV; el meta-modelo agrega ≈0,0015.</li>
   <li><b>Más modelos no ayudan.</b> El x5 rinde igual que el x3 (0,8476) con tres veces el costo; RF y MLP son redundantes (correlación de Spearman de sus probabilidades con LightGBM y SVM: 0,94 y 0,96).</li>
   <li><b>En la matriz de confusión</b> baja los falsos negativos del SVM (99 a 91) sin subir los falsos positivos (73 en ambos): accuracy 0,773 contra 0,761, recall 0,744 contra 0,722 y precision 0,784 contra 0,779.</li>
-  <li><b>Diversidad limitada.</b> Las probabilidades de los modelos base se correlacionan entre 0,86 y 0,96. El meta-modelo pesa sobre todo a SVM (coeficiente 2,6) y LightGBM (2,4); la logística casi no aporta (0,5).</li>
+  <li><b>Diversidad limitada.</b> Las probabilidades de los modelos base se correlacionan entre 0,86 y 0,96. El meta-modelo pesa sobre todo a SVM (coeficiente 2,6) y LightGBM (2,4); la logística casi no aporta (0,5). Lo que enseña del problema: los tres modelos sacan casi la misma señal de las variables, y el techo de ≈0,85 de AUC parece venir de los datos más que del algoritmo (es una hipótesis; no se probó con más información).</li>
   <li><b>Costo.</b> ≈140 s contra ≈16 s del SVM en CV 5×2, en 8 núcleos, para ≈0,006 a 0,008 de AUC. Conviene si se prioriza el AUC, pero la mejora está en el orden del ruido de Kaggle.</li>
 </ul>
 
@@ -189,6 +189,7 @@
 </tbody></table>
 <p>En los dos envíos se subieron probabilidades de la clase 1, sin umbral. El score del primero (0,821) queda unos 0,02 debajo de la estimación local pero dentro del intervalo del hold-out; el score público usa solo una parte del test y es ruidoso. El Stacking mejoró +0,0086, en el mismo sentido que en validación (+0,0075 en CV y +0,0055 en hold-out). Por sí sola esa diferencia no es concluyente, pero las tres mediciones coinciden.</p>
 <p><b>Modelo elegido: Stacking x3</b> (logística, SVM RBF y LightGBM, con meta-modelo logístico), con score público de 0,82924. Es el de mayor AUC en CV (0,848) y en hold-out (0,853), y mejora al SVM en los 10 folds. Como el hold-out solo no alcanza para afirmar que sea mejor, la elección se apoya en la CV y se confirmó en Kaggle. Se reentrena con todo <code>movies_train.csv</code> y predice la probabilidad de la clase 1 en test.</p>
+<p><b>Robustez.</b> Gana en los 10 folds, así que no depende de una partición favorable; su desvío entre folds (0,012) es parecido al del SVM (0,011) y combina tres familias distintas, por lo que en principio un hiperparámetro mal elegido en un modelo pesa menos (esto último no se midió de forma específica).</p>
 <p><b>Hiperparámetros seleccionados y su impacto.</b></p>
 <ul>
   <li><b>SVM RBF:</b> C ≈ 6,4 y γ ≈ 0,013. C penaliza los errores (alto: frontera más ajustada, más riesgo de sobreajuste) y γ fija el alcance del kernel (alto: frontera más local). Fue el modelo más sensible: entre 12 configuraciones el AUC de CV fue de 0,732 a 0,840, y con C y γ pequeños a la vez subajusta.</li>
@@ -202,7 +203,7 @@
 <p><b>Qué información ayuda</b> (logística, macro-F1 en CV): solo <code>overview</code> 0,197; con <code>keywords</code> 0,244; con metadatos 0,284; con balanceo de clases 0,313.</p>
 <p><b>Modelos.</b> Regresión logística multinomial, SVM lineal, Complement Naive Bayes (sin metadatos, porque pide entradas no negativas) y LightGBM, con búsqueda aleatoria optimizando macro-F1. Líneas base en el hold-out: siempre la clase mayoritaria (Drama) da accuracy 0,248 y macro-F1 0,036; el azar estratificado, 0,140 y 0,081.</p>
 {{T_GENRE}}
-<p>El mejor por macro-F1 de CV es la logística (accuracy 0,442; macro-F1 0,317), prácticamente empatada con el SVM lineal y LightGBM. Reentrenada con todo el train y evaluada en <code>movies_test.csv</code>, sin decidir nada a partir de ese resultado, da accuracy 0,441 y macro-F1 0,321, consistente con la validación.</p>
+<p>El mejor por macro-F1 de CV es la logística (accuracy 0,442; macro-F1 0,316), prácticamente empatada con el SVM lineal y LightGBM. Reentrenada con todo el train y evaluada en <code>movies_test.csv</code>, sin decidir nada a partir de ese resultado, da accuracy 0,441 y macro-F1 0,321, consistente con la validación.</p>
 {{T_GENRE_CLASS}}
 <div class="two">
   <div class="fig"><img src="figures/fig9_confusion_genero.png" style="width:100%"><div class="cap">Figura 5. Matriz de confusión del modelo final del género (conteos y normalizada por fila).</div></div>
@@ -210,7 +211,7 @@
 </div>
 <ul>
   <li><b>Qué se confunde.</b> Drama con Comedy (37 dramas predichos como comedia y 36 comedias como drama, ≈21% a 23% de cada clase), Action con Adventure (25% de Adventure sale como Action) y "others" hacia Drama y Comedy. Son géneros grandes con vocabulario genérico, y muchas películas son de varios géneros a la vez (una comedia dramática), pero el dataset registra uno solo.</li>
-  <li><b>Efecto del desbalance.</b> Sin balancear, la accuracy es mayor (0,461) pero el macro-F1 es 0,276: el modelo favorece a las grandes (recall 0,67 en Drama contra 0,07 en Crime y Thriller y 0,00 en Romance). Con <code>class_weight='balanced'</code> la accuracy baja a 0,442 y el macro-F1 sube a 0,317, porque mejora el recall de las chicas (Animation 0,11 a 0,37, Thriller 0,07 a 0,25, Crime 0,07 a 0,20). La correlación entre el tamaño de la clase y su recall pasa de 0,93 a 0,83: corrige parte del sesgo, no todo.</li>
+  <li><b>Efecto del desbalance.</b> Sin balancear, la accuracy es mayor (0,461) pero el macro-F1 es 0,276: el modelo favorece a las grandes (recall 0,67 en Drama contra 0,07 en Crime y Thriller y 0,00 en Romance). Con <code>class_weight='balanced'</code> la accuracy baja a 0,442 y el macro-F1 sube a 0,316, porque mejora el recall de las chicas (Animation 0,11 a 0,37, Thriller 0,07 a 0,25, Crime 0,07 a 0,20). La correlación entre el tamaño de la clase y su recall pasa de 0,93 a 0,83: corrige parte del sesgo, no todo.</li>
   <li><b>Clases no resueltas:</b> Romance (recall 0,00) y Fantasy (0,06), con 63 y 68 ejemplos de entrenamiento, que se solapan con Drama, Comedy y Adventure.</li>
   <li><b>Señal real.</b> Los coeficientes recuperan términos coherentes ("slasher", "killer" en Horror; "detective", "murder" en Crime; "musical" en Animation; "werewolf", "witch" en Fantasy).</li>
 </ul>
@@ -255,6 +256,7 @@
   <li><b>Un cero en <code>budget</code>, <code>revenue</code> o <code>runtime</code> es un dato desconocido.</b> Ninguna película cuesta o recauda exactamente 0.</li>
   <li><b>El género se puede usar para predecir <code>opinion</code>.</b> Está en el test, así que usarlo como entrada no depende de nada que no se tenga al predecir.</li>
   <li><b>Los atípicos son datos reales</b> y no se eliminan.</li>
+  <li><b>En los experimentos de preprocesamiento y de variables se mide solo el AUC,</b> que es la métrica de selección; accuracy, precision, recall, F1 y matriz de confusión se registran en la comparación de modelos y en el género.</li>
   <li><b>Los modelos finales se reentrenan con todo el train</b> con los hiperparámetros elegidos en la validación, para predecir el test.</li>
   <li><b>Las etiquetas del test de género se usan solo para evaluar</b> una vez el modelo ya elegido, nunca para entrenar ni para decidir. Se asume que la letra lo permite; se consulta con los docentes.</li>
   <li><b>El género se predice con texto y metadatos, sin <code>director</code>.</b> Solo el 55% de los directores de test aparecen en train, así que aportaría poco.</li>
